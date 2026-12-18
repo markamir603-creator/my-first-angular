@@ -1,0 +1,504 @@
+
+<div class="page-container">
+  <div class="dashboard">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">📚</div>
+        <h2>Book<span>Space</span></h2>
+      </div>
+
+      <div class="sidebar-content">
+        <p class="menu-title">MAIN MENU</p>
+
+        <a class="menu-item" [class.active]="activeSection === 'dashboard'" (click)="navigate('dashboard')">
+          <span>▦</span> Dashboard
+        </a>
+
+        <a class="menu-item" [class.active]="activeSection === 'books'" (click)="navigate('books')">
+          <span>📖</span> All Books
+        </a>
+
+        <a class="menu-item" [class.active]="activeSection === 'add-book'" (click)="navigate('add-book')">
+          <span>＋</span> Add Book
+        </a>
+
+        <p class="menu-title">MANAGEMENT</p>
+
+        <a class="menu-item" [class.active]="activeSection === 'authors'" (click)="navigate('authors')">
+          <span>👤</span> Authors
+        </a>
+
+        <a class="menu-item" [class.active]="activeSection === 'categories'" (click)="navigate('categories')">
+          <span>📂</span> Categories
+        </a>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="profile-icon">A</div>
+        <div>
+          <strong>Admin</strong>
+          <small>Library Manager</small>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+      <header class="top-header">
+        <div>
+          <h1>
+            {{
+              activeSection === 'dashboard' ? 'Dashboard' :
+              activeSection === 'books' ? 'Book Management' :
+              activeSection === 'add-book' ? 'Add New Book' :
+              activeSection === 'authors' ? 'Authors Management' :
+              'Categories Management'
+            }}
+          </h1>
+          <p>Manage your library collection easily.</p>
+        </div>
+
+        <div class="admin-badge">
+          <span>●</span> Admin Panel
+        </div>
+      </header>
+
+      <!-- STATISTICS -->
+      <section class="stats-container" *ngIf="activeSection === 'dashboard'">
+
+        <div class="stat-card">
+          <div class="stat-icon blue">📚</div>
+          <div>
+            <p>Total Books</p>
+            <h2>{{ books.length }}</h2>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon green">👤</div>
+          <div>
+            <p>Total Authors</p>
+            <h2>{{ authors.length }}</h2>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon blue">📂</div>
+          <div>
+            <p>Total Categories</p>
+            <h2>{{ categories.length }}</h2>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon green">✓</div>
+          <div>
+            <p>System Status</p>
+            <h2 class="status-text">Active</h2>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- DASHBOARD WELCOME -->
+      <section class="content-card" *ngIf="activeSection === 'dashboard'">
+
+        <div class="section-header">
+          <div>
+            <h2>Welcome to BookSpace</h2>
+            <p>Manage books, authors and categories from one place.</p>
+          </div>
+          <span class="section-icon">📚</span>
+        </div>
+
+        <div class="form-actions">
+          <button class="primary-btn" type="button" (click)="navigate('books')">
+            View Books
+          </button>
+
+          <button class="primary-btn" type="button" (click)="navigate('authors')">
+            Manage Authors
+          </button>
+
+          <button class="primary-btn" type="button" (click)="navigate('categories')">
+            Manage Categories
+          </button>
+        </div>
+
+      </section>
+
+      <!-- ADD / EDIT BOOK -->
+      <section class="content-card" *ngIf="activeSection === 'add-book'">
+
+        <div class="section-header">
+          <div>
+            <h2>{{ editing ? 'Update Book' : 'Add New Book' }}</h2>
+            <p>
+              {{
+                editing
+                ? 'Edit the selected book information.'
+                : 'Enter book information to add it to your library.'
+              }}
+            </p>
+          </div>
+          <span class="section-icon">📖</span>
+        </div>
+
+        <form (ngSubmit)="addBook()">
+          <div class="form-grid">
+
+            <div class="input-group">
+              <label>Book Title</label>
+              <input type="text" name="title" [(ngModel)]="title"
+                placeholder="Enter book title" required>
+            </div>
+
+            <div class="input-group">
+              <label>Price</label>
+              <input type="number" name="price" [(ngModel)]="price"
+                placeholder="Enter price" min="0" required>
+            </div>
+
+            <div class="input-group">
+              <label>Author ID</label>
+              <input type="number" name="authorId" [(ngModel)]="authorId"
+                placeholder="Enter author ID" min="1" required>
+            </div>
+
+            <div class="input-group">
+              <label>Category ID</label>
+              <input type="number" name="categoryId" [(ngModel)]="categoryId"
+                placeholder="Enter category ID" min="1" required>
+            </div>
+
+          </div>
+
+          <div *ngIf="message" class="message"
+            [class.success]="isSuccess" [class.error]="!isSuccess">
+            {{ isSuccess ? '✓' : '!' }} {{ message }}
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="primary-btn" [disabled]="loading">
+              {{
+                loading ? 'Please wait...' :
+                editing ? 'Save Changes' : '+ Add Book'
+              }}
+            </button>
+
+            <button *ngIf="editing" type="button" class="cancel-btn" (click)="cancelEdit()">
+              Cancel
+            </button>
+          </div>
+        </form>
+
+      </section>
+
+      <!-- ALL BOOKS -->
+      <section class="content-card books-section" *ngIf="activeSection === 'books'">
+
+        <div class="section-header table-header">
+          <div>
+            <h2>All Books</h2>
+            <p>View and manage all books in your library.</p>
+          </div>
+
+          <button class="refresh-btn" type="button" (click)="getBooks()" [disabled]="loading">
+            ↻ Refresh
+          </button>
+        </div>
+
+        <div class="search-box">
+          <span>⌕</span>
+          <input type="text" name="searchText" [(ngModel)]="searchText"
+            placeholder="Search by book title or ID...">
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Book Title</th>
+                <th>Price</th>
+                <th>Author ID</th>
+                <th>Category ID</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngFor="let book of filteredBooks">
+
+                <td>
+                  <span class="book-id">#{{ book.id }}</span>
+                </td>
+
+                <td class="book-title">
+                  {{ book.title }}
+                </td>
+
+                <td>{{ book.price }}</td>
+
+                <!-- AUTHOR ID -->
+                <td>{{ getAuthorId(book) }}</td>
+
+                <!-- CATEGORY ID -->
+                <td>{{ getCategoryId(book) }}</td>
+
+                <td>
+                  <div class="action-buttons">
+                    <button class="edit-btn" type="button"
+                      (click)="editBook(book); navigate('add-book')" title="Edit">
+                      ✎
+                    </button>
+
+                    <button class="delete-btn" type="button"
+                      (click)="deleteBook(book.id)" title="Delete">
+                      🗑
+                    </button>
+                  </div>
+                </td>
+
+              </tr>
+
+              <tr *ngIf="filteredBooks.length === 0">
+                <td colspan="6" class="empty-state">
+                  <span>📚</span>
+                  <p>No books found.</p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-footer">
+          Showing {{ filteredBooks.length }} of {{ books.length }} books
+        </div>
+      </section>
+
+      <!-- AUTHORS -->
+      <section class="content-card" *ngIf="activeSection === 'authors'">
+
+        <div class="section-header">
+          <div>
+            <h2>{{ authorEditing ? 'Update Author' : 'Add New Author' }}</h2>
+            <p>Manage library authors.</p>
+          </div>
+          <span class="section-icon">👤</span>
+        </div>
+
+        <form (ngSubmit)="addAuthor()">
+          <div class="form-grid">
+
+            <div class="input-group">
+              <label>Author Name</label>
+              <input type="text" name="authorName" [(ngModel)]="authorName"
+                placeholder="Enter author name" required>
+            </div>
+
+            <div class="input-group">
+              <label>Author Email</label>
+              <input
+                type="email"
+                name="authorEmail"
+                [(ngModel)]="authorEmail"
+                placeholder="Enter author email"
+                required
+                pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.com$"
+                title="Email must be valid and end with .com">
+            </div>
+
+          </div>
+
+          <div *ngIf="authorMessage" class="message"
+            [class.success]="authorIsSuccess" [class.error]="!authorIsSuccess">
+            {{ authorIsSuccess ? '✓' : '!' }} {{ authorMessage }}
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="primary-btn" [disabled]="authorLoading">
+              {{
+                authorLoading ? 'Please wait...' :
+                authorEditing ? 'Save Changes' : '+ Add Author'
+              }}
+            </button>
+
+            <button *ngIf="authorEditing" type="button" class="cancel-btn"
+              (click)="cancelAuthorEdit()">
+              Cancel
+            </button>
+          </div>
+        </form>
+
+      </section>
+
+      <!-- AUTHORS TABLE -->
+      <section class="content-card books-section" *ngIf="activeSection === 'authors'">
+
+        <div class="section-header table-header">
+          <div>
+            <h2>All Authors</h2>
+            <p>View and manage all authors.</p>
+          </div>
+
+          <button class="refresh-btn" type="button" (click)="getAuthors()" [disabled]="authorLoading">
+            ↻ Refresh
+          </button>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Author Name</th>
+                <th>Email</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngFor="let author of authors">
+                <td><span class="book-id">#{{ author.id }}</span></td>
+                <td class="book-title">{{ author.name }}</td>
+                <td>{{ author.email }}</td>
+                <td>
+                  <div class="action-buttons">
+                    <button class="edit-btn" type="button"
+                      (click)="editAuthor(author)" title="Edit">
+                      ✎
+                    </button>
+
+                    <button class="delete-btn" type="button"
+                      (click)="deleteAuthor(author.id)" title="Delete">
+                      🗑
+                    </button>
+                  </div>
+                </td>
+              </tr>
+
+              <tr *ngIf="authors.length === 0">
+                <td colspan="4" class="empty-state">
+                  <span>👤</span>
+                  <p>No authors found.</p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- CATEGORIES -->
+      <section class="content-card" *ngIf="activeSection === 'categories'">
+
+        <div class="section-header">
+          <div>
+            <h2>{{ categoryEditing ? 'Update Category' : 'Add New Category' }}</h2>
+            <p>Manage library categories.</p>
+          </div>
+          <span class="section-icon">📂</span>
+        </div>
+
+        <form (ngSubmit)="addCategory()">
+          <div class="form-grid">
+
+            <div class="input-group">
+              <label>Category Name</label>
+              <input type="text" name="categoryName" [(ngModel)]="categoryName"
+                placeholder="Enter category name" required>
+            </div>
+
+            <div class="input-group">
+              <label>Description</label>
+              <input type="text" name="categoryDescription"
+                [(ngModel)]="categoryDescription"
+                placeholder="Enter category description">
+            </div>
+
+          </div>
+
+          <div *ngIf="categoryMessage" class="message"
+            [class.success]="categoryIsSuccess" [class.error]="!categoryIsSuccess">
+            {{ categoryIsSuccess ? '✓' : '!' }} {{ categoryMessage }}
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="primary-btn" [disabled]="categoryLoading">
+              {{
+                categoryLoading ? 'Please wait...' :
+                categoryEditing ? 'Save Changes' : '+ Add Category'
+              }}
+            </button>
+
+            <button *ngIf="categoryEditing" type="button" class="cancel-btn"
+              (click)="cancelCategoryEdit()">
+              Cancel
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- CATEGORIES TABLE -->
+      <section class="content-card books-section" *ngIf="activeSection === 'categories'">
+
+        <div class="section-header table-header">
+          <div>
+            <h2>All Categories</h2>
+            <p>View and manage all categories.</p>
+          </div>
+
+          <button class="refresh-btn" type="button"
+            (click)="getCategories()" [disabled]="categoryLoading">
+            ↻ Refresh
+          </button>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Category Name</th>
+                <th>Description</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngFor="let category of categories">
+                <td><span class="book-id">#{{ category.id }}</span></td>
+                <td class="book-title">{{ category.name }}</td>
+                <td>{{ category.description }}</td>
+                <td>
+                  <div class="action-buttons">
+                    <button class="edit-btn" type="button"
+                      (click)="editCategory(category)" title="Edit">
+                      ✎
+                    </button>
+
+                    <button class="delete-btn" type="button"
+                      (click)="deleteCategory(category.id)" title="Delete">
+                      🗑
+                    </button>
+                  </div>
+                </td>
+              </tr>
+
+              <tr *ngIf="categories.length === 0">
+                <td colspan="4" class="empty-state">
+                  <span>📂</span>
+                  <p>No categories found.</p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
